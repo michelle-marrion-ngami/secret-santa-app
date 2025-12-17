@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Événement Secret Santa
+model Event {
+  id              String        @id @default(cuid())
+  name            String
+  description     String?
+  giftDate        DateTime?
+  allowedDomains  String[]      @default(["aglgroup.com"])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  drawCompleted   Boolean       @default(false)
+  drawCompletedAt DateTime?
+  
+  participants    Participant[]
+  exclusions      Exclusion[]
+}
+
+// Participant à un événement
+model Participant {
+  id            String    @id @default(cuid())
+  eventId       String
+  name          String
+  email         String
+  role          Role      @default(PARTICIPANT)
+  magicToken    String    @unique @default(cuid())
+  tokenExpiresAt DateTime
+  assignedToId  String?   // ID du participant à qui offrir un cadeau
+  hasViewed     Boolean   @default(false)
+  viewedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  event         Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  assignedTo    Participant? @relation("Assignment", fields: [assignedToId], references: [id])
+  assignedFrom  Participant[] @relation("Assignment")
+  wishlistItems WishlistItem[]
+  
+  // Exclusions où ce participant ne peut pas tirer quelqu'un
+  excludes      Exclusion[] @relation("Excluder")
+  // Exclusions où ce participant ne peut pas être tiré par quelqu'un
+  excludedBy    Exclusion[] @relation("Excluded")
+  
+  @@unique([eventId, email])
+}
+
+// Rôles des participants
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  PARTICIPANT
+}
+
+// Exclusions (qui ne peut pas tirer qui)
+model Exclusion {
+  id                    String      @id @default(cuid())
+  eventId               String
+  participantId         String
+  excludedParticipantId String
+  createdAt             DateTime    @default(now())
+  
+  event                 Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  participant           Participant @relation("Excluder", fields: [participantId], references: [id], onDelete: Cascade)
+  excludedParticipant   Participant @relation("Excluded", fields: [excludedParticipantId], references: [id], onDelete: Cascade)
+  
+  @@unique([participantId, excludedParticipantId])
+}
+
+// Éléments de la liste de souhaits
+model WishlistItem {
+  id            String      @id @default(cuid())
+  participantId String
+  title         String
+  description   String?
+  link          String?
+  priority      Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+}
+
+// Sessions pour les cookies
+model Session {
+  id            String      @id @default(cuid())
+  participantId String
+  token         String      @unique
+  expiresAt     DateTime
+  createdAt     DateTime    @default(now())
+}

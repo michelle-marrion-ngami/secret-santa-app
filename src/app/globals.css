@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Dancing+Script:wght@700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-playfair: 'Playfair Display', serif;
+  --font-crimson: 'Crimson Pro', serif;
+  --font-dancing: 'Dancing Script', cursive;
+}
+
+body {
+  font-family: var(--font-crimson);
+  background-color: #1D3C34;
+  min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4AF37;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #F4E4BA;
+}
+
+/* Snowflake animation */
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: 0;
+  color: rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  z-index: 0;
+  animation: snowfall linear infinite;
+}
+
+/* Button styles */
+.btn-primary {
+  @apply bg-santa-gold text-santa-red-deep font-semibold py-3 px-6 rounded-md transition-all duration-200;
+  @apply hover:shadow-lg hover:shadow-santa-gold/30 hover:scale-[1.02];
+  @apply active:scale-[0.98];
+}
+
+.btn-secondary {
+  @apply bg-transparent border border-santa-gold text-santa-gold font-semibold py-3 px-6 rounded-md transition-all duration-200;
+  @apply hover:bg-santa-gold/10;
+  @apply active:scale-[0.98];
+}
+
+.btn-danger {
+  @apply bg-red-600 text-white font-semibold py-2 px-4 rounded-md transition-all duration-200;
+  @apply hover:bg-red-700;
+  @apply active:scale-[0.98];
+}
+
+/* Input styles */
+.input-field {
+  @apply w-full bg-black/20 border border-santa-gold/30 rounded-md py-3 px-4 text-santa-cream;
+  @apply placeholder:text-santa-cream/40 focus:outline-none focus:border-santa-gold focus:ring-1 focus:ring-santa-gold/50;
+  @apply transition-all duration-200;
+}
+
+/* Card styles */
+.card {
+  @apply bg-gradient-to-br from-santa-red to-santa-red-dark rounded-xl p-6 shadow-xl;
+  @apply border border-santa-gold/20;
+}
+
+.card-dark {
+  @apply bg-black/25 rounded-lg p-5 border-l-2 border-santa-gold;
+}
+
+/* Glass effect */
+.glass {
+  @apply bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl;
+}
+
+/* Title styles */
+.title-script {
+  font-family: var(--font-dancing);
+}
+
+.title-display {
+  font-family: var(--font-playfair);
+}
+
+/* Loading spinner */
+.spinner {
+  @apply w-6 h-6 border-2 border-santa-gold/30 border-t-santa-gold rounded-full animate-spin;
+}
+
+/* Toast animations */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.toast-enter {
+  animation: slideIn 0.3s ease-out;
+}
+
+.toast-exit {
+  animation: slideOut 0.3s ease-in;
+}
