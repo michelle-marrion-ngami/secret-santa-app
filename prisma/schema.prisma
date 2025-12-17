@@ -1,16 +1,13 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-// Événement Secret Santa
 model Event {
   id              String        @id @default(cuid())
   name            String
@@ -26,7 +23,6 @@ model Event {
   exclusions      Exclusion[]
 }
 
-// Participant à un événement
 model Participant {
   id            String    @id @default(cuid())
   eventId       String
@@ -35,7 +31,7 @@ model Participant {
   role          Role      @default(PARTICIPANT)
   magicToken    String    @unique @default(cuid())
   tokenExpiresAt DateTime
-  assignedToId  String?   // ID du participant à qui offrir un cadeau
+  assignedToId  String?
   hasViewed     Boolean   @default(false)
   viewedAt      DateTime?
   createdAt     DateTime  @default(now())
@@ -46,22 +42,18 @@ model Participant {
   assignedFrom  Participant[] @relation("Assignment")
   wishlistItems WishlistItem[]
   
-  // Exclusions où ce participant ne peut pas tirer quelqu'un
   excludes      Exclusion[] @relation("Excluder")
-  // Exclusions où ce participant ne peut pas être tiré par quelqu'un
   excludedBy    Exclusion[] @relation("Excluded")
   
   @@unique([eventId, email])
 }
 
-// Rôles des participants
 enum Role {
   SUPER_ADMIN
   ADMIN
   PARTICIPANT
 }
 
-// Exclusions (qui ne peut pas tirer qui)
 model Exclusion {
   id                    String      @id @default(cuid())
   eventId               String
@@ -76,7 +68,6 @@ model Exclusion {
   @@unique([participantId, excludedParticipantId])
 }
 
-// Éléments de la liste de souhaits
 model WishlistItem {
   id            String      @id @default(cuid())
   participantId String
@@ -90,7 +81,6 @@ model WishlistItem {
   participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
 }
 
-// Sessions pour les cookies
 model Session {
   id            String      @id @default(cuid())
   participantId String
