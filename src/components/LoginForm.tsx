@@ -1,11 +1,32 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { Mail, Send, CheckCircle, AlertCircle } from 'lucide-react';
+import {
+  TextField,
+  Button,
+  Alert,
+  CircularProgress,
+  InputAdornment,
+  Box,
+  Typography,
+} from '@mui/material';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import SendIcon from '@mui/icons-material/Send';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { useTranslations } from '@/context/LocaleContext';
 
 type FormState = 'idle' | 'loading' | 'success' | 'error';
 
+/**
+ * LoginForm - Formulaire de connexion par magic link
+ *
+ * Migré vers Material-UI avec :
+ * - MUI TextField avec validation
+ * - MUI Button avec loading state
+ * - MUI Alert pour les erreurs
+ * - MUI CircularProgress
+ * - Thème Saint-Sylvestre
+ */
 export function LoginForm() {
   const t = useTranslations('auth');
   const [email, setEmail] = useState('');
@@ -39,74 +60,172 @@ export function LoginForm() {
     }
   };
 
+  // État de succès - Email envoyé
   if (state === 'success') {
     return (
-      <div className="text-center py-8">
-        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="w-8 h-8 text-green-400" />
-        </div>
-        <h3 className="title-display text-xl text-santa-cream mb-2">
+      <Box sx={{ textAlign: 'center', py: 4 }}>
+        <Box
+          sx={{
+            width: 64,
+            height: 64,
+            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            mx: 'auto',
+            mb: 2,
+          }}
+        >
+          <CheckCircleIcon sx={{ fontSize: 32, color: '#10B981' }} />
+        </Box>
+        <Typography
+          variant="h5"
+          sx={{
+            fontFamily: '"Playfair Display", serif',
+            color: '#F8FAFC',
+            mb: 1,
+          }}
+        >
           {t('magicLinkSent')}
-        </h3>
-        <p className="text-santa-cream/70 mb-4">
+        </Typography>
+        <Typography sx={{ color: 'rgba(248, 250, 252, 0.7)', mb: 2 }}>
           {t('magicLinkSentDesc')}
-        </p>
-        <p className="text-santa-cream/50 text-sm">
+        </Typography>
+        <Typography sx={{ color: 'rgba(248, 250, 252, 0.5)', fontSize: '0.875rem' }}>
           {t('checkSpam')}
-        </p>
-      </div>
+        </Typography>
+      </Box>
     );
   }
 
+  // Formulaire de connexion
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div>
-        <label htmlFor="email" className="block text-santa-gold text-sm mb-2">
+    <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box>
+        <Typography
+          component="label"
+          htmlFor="email"
+          sx={{
+            display: 'block',
+            color: '#D4AF37', // Champagne gold
+            fontSize: '0.875rem',
+            mb: 1,
+            fontWeight: 500,
+          }}
+        >
           {t('email')}
-        </label>
-        <div className="relative">
-          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-santa-cream/40" />
-          <input
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={t('emailPlaceholder')}
-            required
-            pattern=".*@(aglgroup\.com|gmail\.com)$"
-            className="input-field pl-11"
-            disabled={state === 'loading'}
-          />
-        </div>
-        <p className="text-santa-cream/40 text-xs mt-2">
+        </Typography>
+        <TextField
+          id="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t('emailPlaceholder')}
+          required
+          fullWidth
+          disabled={state === 'loading'}
+          inputProps={{
+            pattern: '.*@(aglgroup\\.com|gmail\\.com)$',
+          }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <MailOutlineIcon sx={{ color: 'rgba(248, 250, 252, 0.4)' }} />
+              </InputAdornment>
+            ),
+          }}
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              backgroundColor: 'rgba(255, 255, 255, 0.05)',
+              '& fieldset': {
+                borderColor: 'rgba(212, 175, 55, 0.3)',
+              },
+              '&:hover fieldset': {
+                borderColor: '#D4AF37',
+              },
+              '&.Mui-focused fieldset': {
+                borderColor: '#D4AF37',
+              },
+            },
+            '& .MuiInputBase-input': {
+              color: '#F8FAFC',
+            },
+          }}
+        />
+        <Typography
+          sx={{
+            color: 'rgba(248, 250, 252, 0.4)',
+            fontSize: '0.75rem',
+            mt: 1,
+          }}
+        >
           {t('invalidDomain')}
-        </p>
-      </div>
+        </Typography>
+      </Box>
 
+      {/* Message d'erreur */}
       {state === 'error' && error && (
-        <div className="flex items-center gap-2 p-3 bg-red-500/20 border border-red-500/30 rounded-lg">
-          <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-          <p className="text-red-300 text-sm">{error}</p>
-        </div>
+        <Alert
+          severity="error"
+          sx={{
+            backgroundColor: 'rgba(239, 68, 68, 0.2)',
+            border: '1px solid rgba(239, 68, 68, 0.4)',
+            color: '#FCA5A5',
+            '& .MuiAlert-icon': {
+              color: '#EF4444',
+            },
+          }}
+        >
+          {error}
+        </Alert>
       )}
 
-      <button
+      {/* Bouton de soumission */}
+      <Button
         type="submit"
-        disabled={state === 'loading' || (!email.endsWith('@aglgroup.com') && !email.endsWith('@gmail.com'))}
-        className="btn-primary w-full flex items-center justify-center gap-2"
+        variant="contained"
+        fullWidth
+        disabled={
+          state === 'loading' ||
+          (!email.endsWith('@aglgroup.com') && !email.endsWith('@gmail.com'))
+        }
+        startIcon={
+          state === 'loading' ? (
+            <CircularProgress size={16} sx={{ color: '#D4AF37' }} />
+          ) : (
+            <SendIcon />
+          )
+        }
+        sx={{
+          py: 1.5,
+          background: state === 'loading'
+            ? 'rgba(100, 116, 139, 0.3)'
+            : 'linear-gradient(135deg, #D4AF37 0%, #F4E4BA 50%, #D4AF37 100%)',
+          backgroundSize: '200% 100%',
+          color: '#1E293B',
+          fontWeight: 600,
+          fontSize: '0.9375rem',
+          textTransform: 'none',
+          boxShadow: '0 4px 20px rgba(212, 175, 55, 0.3)',
+          transition: 'all 0.3s ease',
+          '&:hover': {
+            backgroundPosition: '100% 0',
+            transform: 'translateY(-2px)',
+            boxShadow: '0 6px 30px rgba(212, 175, 55, 0.5)',
+          },
+          '&:active': {
+            transform: 'translateY(0)',
+          },
+          '&:disabled': {
+            background: 'rgba(100, 116, 139, 0.3)',
+            color: 'rgba(248, 250, 252, 0.3)',
+            boxShadow: 'none',
+          },
+        }}
       >
-        {state === 'loading' ? (
-          <>
-            <div className="spinner" />
-            <span>...</span>
-          </>
-        ) : (
-          <>
-            <Send className="w-4 h-4" />
-            <span>{t('sendMagicLink')}</span>
-          </>
-        )}
-      </button>
-    </form>
+        {state === 'loading' ? '...' : t('sendMagicLink')}
+      </Button>
+    </Box>
   );
 }

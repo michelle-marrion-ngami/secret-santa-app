@@ -2,19 +2,46 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import { Calendar, FileText, Tag, Sparkles, AlertCircle } from 'lucide-react';
+import {
+  TextField,
+  Button,
+  Alert,
+  CircularProgress,
+  InputAdornment,
+  Box,
+  Typography,
+  Divider,
+} from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { fr, enUS } from 'date-fns/locale';
+import LabelIcon from '@mui/icons-material/Label';
+import DescriptionIcon from '@mui/icons-material/Description';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import { useTranslations, useLocale } from '@/context/LocaleContext';
 
+/**
+ * CreateEventForm - Formulaire de création d'événement Secret Santa
+ *
+ * Migré vers Material-UI avec :
+ * - MUI TextField pour tous les inputs
+ * - MUI DatePicker pour la date
+ * - MUI Button avec loading state
+ * - MUI Alert pour les erreurs
+ * - Thème Saint-Sylvestre
+ */
 export function CreateEventForm() {
   const t = useTranslations();
+  const locale = useLocale();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  
+
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    giftDate: '',
+    giftDate: null as Date | null,
     creatorName: '',
     creatorEmail: '',
   });
@@ -28,7 +55,10 @@ export function CreateEventForm() {
       const response = await fetch('/api/event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          giftDate: formData.giftDate?.toISOString().split('T')[0] || '',
+        }),
       });
 
       const data = await response.json();
@@ -48,134 +78,236 @@ export function CreateEventForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Event name */}
-      <div>
-        <label htmlFor="name" className="block text-santa-gold text-sm mb-2">
-          {t('event.name')} *
-        </label>
-        <div className="relative">
-          <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-santa-cream/40" />
-          <input
-            type="text"
+    <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={locale === 'fr' ? fr : enUS}>
+      <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        {/* Event name */}
+        <Box>
+          <Typography
+            component="label"
+            htmlFor="name"
+            sx={{
+              display: 'block',
+              color: '#D4AF37',
+              fontSize: '0.875rem',
+              mb: 1,
+              fontWeight: 500,
+            }}
+          >
+            {t('event.name')} *
+          </Typography>
+          <TextField
             id="name"
+            type="text"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             placeholder={t('event.namePlaceholder')}
             required
-            className="input-field pl-11"
+            fullWidth
             disabled={isLoading}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <LabelIcon sx={{ color: 'rgba(248, 250, 252, 0.4)' }} />
+                </InputAdornment>
+              ),
+            }}
           />
-        </div>
-      </div>
+        </Box>
 
-      {/* Description */}
-      <div>
-        <label htmlFor="description" className="block text-santa-gold text-sm mb-2">
-          {t('event.description')}
-        </label>
-        <div className="relative">
-          <FileText className="absolute left-3 top-3 w-5 h-5 text-santa-cream/40" />
-          <textarea
+        {/* Description */}
+        <Box>
+          <Typography
+            component="label"
+            htmlFor="description"
+            sx={{
+              display: 'block',
+              color: '#D4AF37',
+              fontSize: '0.875rem',
+              mb: 1,
+              fontWeight: 500,
+            }}
+          >
+            {t('event.description')}
+          </Typography>
+          <TextField
             id="description"
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             placeholder={t('event.descriptionPlaceholder')}
-            className="input-field pl-11 min-h-[100px]"
+            fullWidth
+            multiline
+            rows={4}
             disabled={isLoading}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start" sx={{ alignSelf: 'flex-start', mt: 1 }}>
+                  <DescriptionIcon sx={{ color: 'rgba(248, 250, 252, 0.4)' }} />
+                </InputAdornment>
+              ),
+            }}
           />
-        </div>
-      </div>
+        </Box>
 
-      {/* Gift date */}
-      <div>
-        <label htmlFor="giftDate" className="block text-santa-gold text-sm mb-2">
-          {t('event.giftDate')}
-        </label>
-        <div className="relative">
-          <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-santa-cream/40" />
-          <input
-            type="date"
-            id="giftDate"
+        {/* Gift date */}
+        <Box>
+          <Typography
+            component="label"
+            sx={{
+              display: 'block',
+              color: '#D4AF37',
+              fontSize: '0.875rem',
+              mb: 1,
+              fontWeight: 500,
+            }}
+          >
+            {t('event.giftDate')}
+          </Typography>
+          <DatePicker
             value={formData.giftDate}
-            onChange={(e) => setFormData({ ...formData, giftDate: e.target.value })}
-            className="input-field pl-11"
+            onChange={(newDate) => setFormData({ ...formData, giftDate: newDate })}
+            disabled={isLoading}
+            slotProps={{
+              textField: {
+                fullWidth: true,
+                placeholder: locale === 'fr' ? 'JJ/MM/AAAA' : 'MM/DD/YYYY',
+              },
+            }}
+          />
+        </Box>
+
+        {/* Separator */}
+        <Divider sx={{ borderColor: 'rgba(212, 175, 55, 0.2)', my: 2 }}>
+          <Typography sx={{ color: 'rgba(248, 250, 252, 0.7)', fontSize: '0.875rem', px: 2 }}>
+            {locale === 'fr' ? 'Vos informations (vous serez le Super Admin)' : 'Your information (you will be the Super Admin)'}
+          </Typography>
+        </Divider>
+
+        {/* Creator name */}
+        <Box>
+          <Typography
+            component="label"
+            htmlFor="creatorName"
+            sx={{
+              display: 'block',
+              color: '#D4AF37',
+              fontSize: '0.875rem',
+              mb: 1,
+              fontWeight: 500,
+            }}
+          >
+            {t('participants.name')} *
+          </Typography>
+          <TextField
+            id="creatorName"
+            type="text"
+            value={formData.creatorName}
+            onChange={(e) => setFormData({ ...formData, creatorName: e.target.value })}
+            placeholder={t('participants.namePlaceholder')}
+            required
+            fullWidth
             disabled={isLoading}
           />
-        </div>
-      </div>
+        </Box>
 
-      {/* Separator */}
-      <div className="border-t border-santa-gold/20 pt-6">
-        <p className="text-santa-cream/70 text-sm mb-4">
-          Vos informations (vous serez le Super Admin)
-        </p>
-      </div>
+        {/* Creator email */}
+        <Box>
+          <Typography
+            component="label"
+            htmlFor="creatorEmail"
+            sx={{
+              display: 'block',
+              color: '#D4AF37',
+              fontSize: '0.875rem',
+              mb: 1,
+              fontWeight: 500,
+            }}
+          >
+            {t('participants.email')} *
+          </Typography>
+          <TextField
+            id="creatorEmail"
+            type="email"
+            value={formData.creatorEmail}
+            onChange={(e) => setFormData({ ...formData, creatorEmail: e.target.value })}
+            placeholder={t('participants.emailPlaceholder')}
+            required
+            fullWidth
+            disabled={isLoading}
+            inputProps={{
+              pattern: '.*@aglgroup\\.com$',
+            }}
+          />
+          <Typography
+            sx={{
+              color: 'rgba(248, 250, 252, 0.4)',
+              fontSize: '0.75rem',
+              mt: 1,
+            }}
+          >
+            {t('auth.invalidDomain')}
+          </Typography>
+        </Box>
 
-      {/* Creator name */}
-      <div>
-        <label htmlFor="creatorName" className="block text-santa-gold text-sm mb-2">
-          {t('participants.name')} *
-        </label>
-        <input
-          type="text"
-          id="creatorName"
-          value={formData.creatorName}
-          onChange={(e) => setFormData({ ...formData, creatorName: e.target.value })}
-          placeholder={t('participants.namePlaceholder')}
-          required
-          className="input-field"
-          disabled={isLoading}
-        />
-      </div>
-
-      {/* Creator email */}
-      <div>
-        <label htmlFor="creatorEmail" className="block text-santa-gold text-sm mb-2">
-          {t('participants.email')} *
-        </label>
-        <input
-          type="email"
-          id="creatorEmail"
-          value={formData.creatorEmail}
-          onChange={(e) => setFormData({ ...formData, creatorEmail: e.target.value })}
-          placeholder={t('participants.emailPlaceholder')}
-          pattern=".*@aglgroup\.com$"
-          required
-          className="input-field"
-          disabled={isLoading}
-        />
-        <p className="text-santa-cream/40 text-xs mt-2">
-          {t('auth.invalidDomain')}
-        </p>
-      </div>
-
-      {/* Error message */}
-      {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-500/20 border border-red-500/30 rounded-lg">
-          <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-          <p className="text-red-300 text-sm">{error}</p>
-        </div>
-      )}
-
-      {/* Submit button */}
-      <button
-        type="submit"
-        disabled={isLoading || !formData.creatorEmail.endsWith('@aglgroup.com')}
-        className="btn-primary w-full flex items-center justify-center gap-2"
-      >
-        {isLoading ? (
-          <>
-            <div className="spinner" />
-            <span>Création en cours...</span>
-          </>
-        ) : (
-          <>
-            <Sparkles className="w-4 h-4" />
-            <span>{t('event.createButton')}</span>
-          </>
+        {/* Error message */}
+        {error && (
+          <Alert
+            severity="error"
+            sx={{
+              backgroundColor: 'rgba(239, 68, 68, 0.2)',
+              border: '1px solid rgba(239, 68, 68, 0.4)',
+              color: '#FCA5A5',
+              '& .MuiAlert-icon': {
+                color: '#EF4444',
+              },
+            }}
+          >
+            {error}
+          </Alert>
         )}
-      </button>
-    </form>
+
+        {/* Submit button */}
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth
+          disabled={isLoading || !formData.creatorEmail.endsWith('@aglgroup.com')}
+          startIcon={
+            isLoading ? (
+              <CircularProgress size={16} sx={{ color: '#D4AF37' }} />
+            ) : (
+              <AutoAwesomeIcon />
+            )
+          }
+          sx={{
+            py: 1.5,
+            background: isLoading
+              ? 'rgba(100, 116, 139, 0.3)'
+              : 'linear-gradient(135deg, #D4AF37 0%, #F4E4BA 50%, #D4AF37 100%)',
+            backgroundSize: '200% 100%',
+            color: '#1E293B',
+            fontWeight: 600,
+            fontSize: '0.9375rem',
+            textTransform: 'none',
+            boxShadow: '0 4px 20px rgba(212, 175, 55, 0.3)',
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              backgroundPosition: '100% 0',
+              transform: 'translateY(-2px)',
+              boxShadow: '0 6px 30px rgba(212, 175, 55, 0.5)',
+            },
+            '&:active': {
+              transform: 'translateY(0)',
+            },
+            '&:disabled': {
+              background: 'rgba(100, 116, 139, 0.3)',
+              color: 'rgba(248, 250, 252, 0.3)',
+              boxShadow: 'none',
+            },
+          }}
+        >
+          {isLoading ? (locale === 'fr' ? 'Création en cours...' : 'Creating...') : t('event.createButton')}
+        </Button>
+      </Box>
+    </LocalizationProvider>
   );
 }
