@@ -73,7 +73,7 @@ export function LoginForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('emailPlaceholder')}
             required
-            pattern=".*@aglgroup\.com$"
+            pattern=".*@(aglgroup\.com|gmail\.com)$"
             className="input-field pl-11"
             disabled={state === 'loading'}
           />
@@ -92,7 +92,7 @@ export function LoginForm() {
 
       <button
         type="submit"
-        disabled={state === 'loading' || !email.endsWith('@aglgroup.com')}
+        disabled={state === 'loading' || (!email.endsWith('@aglgroup.com') && !email.endsWith('@gmail.com'))}
         className="btn-primary w-full flex items-center justify-center gap-2"
       >
         {state === 'loading' ? (

@@ -10,7 +10,7 @@ export const SESSION_EXPIRY_DAYS_ADMIN = 90;
 export const SESSION_EXPIRY_DAYS_PARTICIPANT = 30;
 
 // Domaines email autorisés
-export const ALLOWED_EMAIL_DOMAINS = ['aglgroup.com'];
+export const ALLOWED_EMAIL_DOMAINS = ['aglgroup.com', 'gmail.com'];
 
 /**
  * Vérifie si un email est dans un domaine autorisé

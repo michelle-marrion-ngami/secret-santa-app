@@ -60,8 +60,7 @@ export default async function JoinPage({ params }: JoinPageProps) {
   }
 
   // Définir le cookie de session
-  const cookieStore = cookies();
-  cookieStore.set('session', sessionToken, {
+  (await cookies()).set('session', sessionToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
