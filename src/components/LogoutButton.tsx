@@ -1,9 +1,18 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import { LogOut } from 'lucide-react';
+import { Button } from '@mui/material';
+import LogoutIcon from '@mui/icons-material/Logout';
+import { useTranslations } from '@/context/LocaleContext';
 
+/**
+ * LogoutButton - Bouton de déconnexion
+ *
+ * Migré vers Material-UI avec :
+ * - MUI Button component
+ * - MUI Logout icon
+ * - Thème Saint-Sylvestre
+ */
 export function LogoutButton() {
   const router = useRouter();
   const t = useTranslations('auth');
@@ -15,13 +24,31 @@ export function LogoutButton() {
   };
 
   return (
-    <button
+    <Button
       onClick={handleLogout}
-      className="flex items-center gap-2 px-3 py-2 text-santa-cream/70 hover:text-santa-cream hover:bg-white/10 rounded-lg transition-colors text-sm"
+      startIcon={<LogoutIcon sx={{ fontSize: '1rem' }} />}
+      sx={{
+        color: 'rgba(248, 250, 252, 0.7)', // santa-cream/70
+        fontSize: '0.875rem', // text-sm
+        px: 1.5,
+        py: 1,
+        '&:hover': {
+          color: '#F8FAFC', // santa-cream
+          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        },
+        textTransform: 'none',
+        minWidth: 'auto',
+        // Responsive: cacher le texte sur mobile
+        '& .MuiButton-startIcon': {
+          marginRight: { xs: 0, sm: 1 },
+        },
+        '& > span:not(.MuiButton-startIcon)': {
+          display: { xs: 'none', sm: 'inline' },
+        },
+      }}
       title={t('logout')}
     >
-      <LogOut className="w-4 h-4" />
-      <span className="hidden sm:inline">{t('logout')}</span>
-    </button>
+      {t('logout')}
+    </Button>
   );
 }
