@@ -1,31 +1,50 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from 'next-intl/server';
+import { Box } from '@mui/material';
+import { ThemeRegistry } from '@/theme/ThemeRegistry';
+import { LocaleProvider } from '@/context/LocaleContext';
+import { NewYearAnimations } from '@/components/NewYearAnimations';
 import "./globals.css";
-import { Snowflakes } from "@/components/Snowflakes";
 
 export const metadata: Metadata = {
-  title: "Secret Santa 🎅",
-  description: "Organisez votre échange de cadeaux Secret Santa",
+  title: "Secret Santa 🎊 - Saint-Sylvestre",
+  description: "Organisez votre échange de cadeaux Secret Santa pour la nouvelle année",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getLocale();
-  const messages = await getMessages();
-
   return (
-    <html lang={locale}>
-      <body className="antialiased">
-        <NextIntlClientProvider messages={messages}>
-          <Snowflakes />
-          <main className="relative z-10 min-h-screen">
-            {children}
-          </main>
-        </NextIntlClientProvider>
+    <html lang="fr">
+      <head>
+        {/* Google Fonts: Montserrat, Playfair Display, Great Vibes */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Great+Vibes&display=swap"
+        />
+      </head>
+      <body>
+        <ThemeRegistry>
+          <LocaleProvider>
+            {/* Animations festives Saint-Sylvestre */}
+            <NewYearAnimations />
+
+            {/* Contenu principal */}
+            <Box
+              component="main"
+              sx={{
+                position: 'relative',
+                zIndex: 10,
+                minHeight: '100vh',
+              }}
+            >
+              {children}
+            </Box>
+          </LocaleProvider>
+        </ThemeRegistry>
       </body>
     </html>
   );

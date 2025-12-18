@@ -1,148 +1,128 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Dancing+Script:wght@700&display=swap');
+/* Secret Santa - Saint-Sylvestre Edition */
+/* Styles globaux minimaux - Material-UI gère la plupart du styling */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Reset de base */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
 
-:root {
-  --font-playfair: 'Playfair Display', serif;
-  --font-crimson: 'Crimson Pro', serif;
-  --font-dancing: 'Dancing Script', cursive;
+html,
+body {
+  height: 100%;
+  overflow-x: hidden;
 }
 
 body {
-  font-family: var(--font-crimson);
-  background-color: #1D3C34;
+  font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  background-color: #0F172A; /* Midnight blue */
+  color: #F8FAFC; /* Off-white */
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - Thème Saint-Sylvestre */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(15, 23, 42, 0.8); /* Midnight blue foncé */
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D4AF37;
+  background: linear-gradient(180deg, #D4AF37 0%, #B8941F 100%); /* Champagne gold gradient */
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #F4E4BA;
+  background: #F4E4BA; /* Champagne clair */
 }
 
-/* Snowflake animation */
-@keyframes snowfall {
-  0% {
-    transform: translateY(-10vh) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) rotate(360deg);
-    opacity: 0;
-  }
+/* Support de Firefox pour le scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #D4AF37 rgba(15, 23, 42, 0.8);
 }
 
-.snowflake {
-  position: fixed;
-  top: 0;
-  color: rgba(255, 255, 255, 0.15);
-  pointer-events: none;
-  z-index: 0;
-  animation: snowfall linear infinite;
-}
-
-/* Button styles */
-.btn-primary {
-  @apply bg-santa-gold text-santa-red-deep font-semibold py-3 px-6 rounded-md transition-all duration-200;
-  @apply hover:shadow-lg hover:shadow-santa-gold/30 hover:scale-[1.02];
-  @apply active:scale-[0.98];
-}
-
-.btn-secondary {
-  @apply bg-transparent border border-santa-gold text-santa-gold font-semibold py-3 px-6 rounded-md transition-all duration-200;
-  @apply hover:bg-santa-gold/10;
-  @apply active:scale-[0.98];
-}
-
-.btn-danger {
-  @apply bg-red-600 text-white font-semibold py-2 px-4 rounded-md transition-all duration-200;
-  @apply hover:bg-red-700;
-  @apply active:scale-[0.98];
-}
-
-/* Input styles */
-.input-field {
-  @apply w-full bg-black/20 border border-santa-gold/30 rounded-md py-3 px-4 text-santa-cream;
-  @apply placeholder:text-santa-cream/40 focus:outline-none focus:border-santa-gold focus:ring-1 focus:ring-santa-gold/50;
-  @apply transition-all duration-200;
-}
-
-/* Card styles */
-.card {
-  @apply bg-gradient-to-br from-santa-red to-santa-red-dark rounded-xl p-6 shadow-xl;
-  @apply border border-santa-gold/20;
-}
-
-.card-dark {
-  @apply bg-black/25 rounded-lg p-5 border-l-2 border-santa-gold;
-}
-
-/* Glass effect */
-.glass {
-  @apply bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl;
-}
-
-/* Title styles */
-.title-script {
-  font-family: var(--font-dancing);
-}
-
-.title-display {
-  font-family: var(--font-playfair);
-}
-
-/* Loading spinner */
-.spinner {
-  @apply w-6 h-6 border-2 border-santa-gold/30 border-t-santa-gold rounded-full animate-spin;
-}
-
-/* Toast animations */
-@keyframes slideIn {
+/* Animation pour les transitions de page */
+@keyframes fadeIn {
   from {
-    transform: translateX(100%);
     opacity: 0;
+    transform: translateY(10px);
   }
   to {
-    transform: translateX(0);
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@keyframes slideOut {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(100%);
-    opacity: 0;
+.page-enter {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Support pour les sélections de texte */
+::selection {
+  background-color: rgba(212, 175, 55, 0.3); /* Gold semi-transparent */
+  color: #F8FAFC;
+}
+
+::-moz-selection {
+  background-color: rgba(212, 175, 55, 0.3);
+  color: #F8FAFC;
+}
+
+/* Focus visible pour l'accessibilité */
+*:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Support pour les animations réduites (accessibilité) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-.toast-enter {
-  animation: slideIn 0.3s ease-out;
+/* Amélioration du rendu des images */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
 }
 
-.toast-exit {
-  animation: slideOut 0.3s ease-in;
+/* Polices personnalisées */
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-script {
+  font-family: 'Great Vibes', 'Dancing Script', cursive;
+}
+
+/* Classes utilitaires minimales pour compatibilité temporaire */
+.relative {
+  position: relative;
+}
+
+.z-10 {
+  z-index: 10;
+}
+
+.min-h-screen {
+  min-height: 100vh;
+}
+
+/* Styles pour les erreurs de Next.js en dev */
+#__next-build-watcher {
+  z-index: 99999;
 }
