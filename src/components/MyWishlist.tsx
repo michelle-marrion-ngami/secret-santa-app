@@ -1,8 +1,28 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { Plus, Trash2, ExternalLink, Sparkles } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  Button,
+  TextField,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  List,
+  ListItem,
+  Box,
+  Typography,
+  CircularProgress,
+  Link as MuiLink,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import { useTranslations } from '@/context/LocaleContext';
 
 interface WishlistItem {
   id: string;
@@ -17,10 +37,21 @@ interface MyWishlistProps {
   initialItems: WishlistItem[];
 }
 
+/**
+ * MyWishlist - Gestion de la wishlist personnelle
+ *
+ * Migré vers Material-UI avec :
+ * - MUI Card pour le container
+ * - MUI Dialog pour le formulaire d'ajout
+ * - MUI List pour les items
+ * - MUI IconButton pour les actions
+ * - Thème Saint-Sylvestre
+ */
 export function MyWishlist({ participantId, initialItems }: MyWishlistProps) {
   const t = useTranslations('wishlist');
+  const tCommon = useTranslations('common');
   const [items, setItems] = useState<WishlistItem[]>(initialItems);
-  const [isAdding, setIsAdding] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   // Form state
@@ -51,7 +82,7 @@ export function MyWishlist({ participantId, initialItems }: MyWishlistProps) {
         setTitle('');
         setDescription('');
         setLink('');
-        setIsAdding(false);
+        setIsDialogOpen(false);
       }
     } catch (error) {
       console.error('Error adding wishlist item:', error);
@@ -67,136 +98,185 @@ export function MyWishlist({ participantId, initialItems }: MyWishlistProps) {
       });
 
       if (response.ok) {
-        setItems(items.filter(item => item.id !== itemId));
+        setItems(items.filter((item) => item.id !== itemId));
       }
     } catch (error) {
       console.error('Error deleting wishlist item:', error);
     }
   };
 
+  const handleCloseDialog = () => {
+    setIsDialogOpen(false);
+    setTitle('');
+    setDescription('');
+    setLink('');
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="card">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <Sparkles className="w-6 h-6 text-santa-gold" />
-            <div>
-              <h2 className="title-display text-xl text-santa-cream">{t('title')}</h2>
-              <p className="text-santa-cream/60 text-sm">{t('subtitle')}</p>
-            </div>
-          </div>
-          {!isAdding && (
-            <button
-              onClick={() => setIsAdding(true)}
-              className="btn-primary flex items-center gap-2"
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      {/* Header Card */}
+      <Card>
+        <CardContent>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <AutoAwesomeIcon sx={{ fontSize: 24, color: '#D4AF37' }} />
+              <Box>
+                <Typography variant="h5" sx={{ fontFamily: '"Playfair Display", serif', color: '#F8FAFC' }}>
+                  {t('title')}
+                </Typography>
+                <Typography variant="body2" sx={{ color: 'rgba(248, 250, 252, 0.6)' }}>
+                  {t('subtitle')}
+                </Typography>
+              </Box>
+            </Box>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => setIsDialogOpen(true)}
+              sx={{ textTransform: 'none' }}
             >
-              <Plus className="w-4 h-4" />
               {t('addItem')}
-            </button>
-          )}
-        </div>
+            </Button>
+          </Box>
+        </CardContent>
+      </Card>
 
-        {/* Add form */}
-        {isAdding && (
-          <form onSubmit={handleAdd} className="bg-black/20 rounded-lg p-4 space-y-4">
-            <div>
-              <label className="block text-santa-gold text-sm mb-1">{t('itemTitle')}</label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder={t('itemTitlePlaceholder')}
-                className="input-field"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-santa-gold text-sm mb-1">{t('itemDescription')}</label>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder={t('itemDescriptionPlaceholder')}
-                className="input-field resize-none"
-                rows={2}
-              />
-            </div>
-            <div>
-              <label className="block text-santa-gold text-sm mb-1">{t('itemLink')}</label>
-              <input
-                type="url"
-                value={link}
-                onChange={(e) => setLink(e.target.value)}
-                placeholder={t('itemLinkPlaceholder')}
-                className="input-field"
-              />
-            </div>
-            <div className="flex gap-3">
-              <button
-                type="submit"
-                disabled={isLoading || !title.trim()}
-                className="btn-primary flex-1"
-              >
-                {isLoading ? <span className="spinner mx-auto" /> : t('addItem')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAdding(false);
-                  setTitle('');
-                  setDescription('');
-                  setLink('');
-                }}
-                className="btn-secondary"
-              >
-                {t('cancel') || 'Annuler'}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-
-      {/* Items list */}
+      {/* Items List */}
       {items.length === 0 ? (
-        <div className="card text-center py-10">
-          <div className="text-5xl mb-4">🎁</div>
-          <p className="text-santa-cream/60">{t('empty')}</p>
-        </div>
+        <Card>
+          <CardContent sx={{ textAlign: 'center', py: 6 }}>
+            <Typography sx={{ fontSize: '3rem', mb: 2 }}>🎁</Typography>
+            <Typography sx={{ color: 'rgba(248, 250, 252, 0.6)' }}>{t('empty')}</Typography>
+          </CardContent>
+        </Card>
       ) : (
-        <div className="space-y-3">
+        <List sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 0 }}>
           {items.map((item) => (
-            <div
-              key={item.id}
-              className="card flex items-start justify-between gap-4"
-            >
-              <div className="flex-1">
-                <h3 className="text-santa-cream font-medium">{item.title}</h3>
-                {item.description && (
-                  <p className="text-santa-cream/60 text-sm mt-1">{item.description}</p>
-                )}
-                {item.link && (
-                  <a
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-santa-gold text-sm hover:underline mt-2"
+            <Card key={item.id}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
+                  <Box sx={{ flex: 1 }}>
+                    <Typography variant="h6" sx={{ color: '#F8FAFC', fontWeight: 500, mb: 0.5 }}>
+                      {item.title}
+                    </Typography>
+                    {item.description && (
+                      <Typography variant="body2" sx={{ color: 'rgba(248, 250, 252, 0.6)', mb: 1 }}>
+                        {item.description}
+                      </Typography>
+                    )}
+                    {item.link && (
+                      <MuiLink
+                        href={item.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 0.5,
+                          color: '#D4AF37',
+                          fontSize: '0.875rem',
+                          textDecoration: 'none',
+                          '&:hover': {
+                            textDecoration: 'underline',
+                          },
+                        }}
+                      >
+                        <OpenInNewIcon sx={{ fontSize: 12 }} />
+                        Voir le lien
+                      </MuiLink>
+                    )}
+                  </Box>
+                  <IconButton
+                    onClick={() => handleDelete(item.id)}
+                    size="small"
+                    sx={{
+                      color: 'rgba(248, 250, 252, 0.4)',
+                      '&:hover': {
+                        color: '#EF4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                      },
+                    }}
+                    title={tCommon('delete')}
                   >
-                    <ExternalLink className="w-3 h-3" />
-                    Voir le lien
-                  </a>
-                )}
-              </div>
-              <button
-                onClick={() => handleDelete(item.id)}
-                className="text-santa-cream/40 hover:text-red-400 transition-colors p-2"
-                title="Supprimer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+                    <DeleteIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+              </CardContent>
+            </Card>
           ))}
-        </div>
+        </List>
       )}
-    </div>
+
+      {/* Add Dialog */}
+      <Dialog
+        open={isDialogOpen}
+        onClose={handleCloseDialog}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            background: 'linear-gradient(135deg, #1E293B 0%, #334155 100%)',
+            border: '1px solid rgba(212, 175, 55, 0.2)',
+          },
+        }}
+      >
+        <DialogTitle sx={{ color: '#F8FAFC', fontFamily: '"Playfair Display", serif' }}>
+          {t('addItem')}
+        </DialogTitle>
+        <Box component="form" onSubmit={handleAdd}>
+          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, pt: 2 }}>
+            <TextField
+              label={t('itemTitle')}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t('itemTitlePlaceholder')}
+              required
+              fullWidth
+              autoFocus
+              InputLabelProps={{
+                sx: { color: '#D4AF37' },
+              }}
+            />
+            <TextField
+              label={t('itemDescription')}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder={t('itemDescriptionPlaceholder')}
+              fullWidth
+              multiline
+              rows={2}
+              InputLabelProps={{
+                sx: { color: '#D4AF37' },
+              }}
+            />
+            <TextField
+              label={t('itemLink')}
+              type="url"
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              placeholder={t('itemLinkPlaceholder')}
+              fullWidth
+              InputLabelProps={{
+                sx: { color: '#D4AF37' },
+              }}
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
+            <Button onClick={handleCloseDialog} sx={{ textTransform: 'none', color: '#CBD5E1' }}>
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isLoading || !title.trim()}
+              startIcon={isLoading ? <CircularProgress size={16} /> : null}
+              sx={{ textTransform: 'none' }}
+            >
+              {isLoading ? '...' : tCommon('add')}
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
+    </Box>
   );
 }
