@@ -1,8 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { Gift, Sparkles, Users, Heart, ExternalLink, Plus, Trash2, Clock } from 'lucide-react';
+import { Box, Tabs, Tab, Card, CardContent, Typography, List, ListItem, IconButton } from '@mui/material';
+import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import GroupIcon from '@mui/icons-material/Group';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import { useTranslations } from '@/context/LocaleContext';
+import { MyWishlist } from './MyWishlist';
+import { AllWishlists } from './AllWishlists';
 import type { Event, Participant, WishlistItem } from '@prisma/client';
 
 type ParticipantWithWishlist = Participant & {
@@ -20,390 +28,239 @@ interface ParticipantDashboardProps {
   allParticipants: ParticipantWithWishlist[];
 }
 
-export function ParticipantDashboard({ 
-  participant, 
-  event, 
-  allParticipants 
+/**
+ * ParticipantDashboard - Dashboard principal du participant
+ *
+ * Migré vers Material-UI avec :
+ * - MUI Tabs pour la navigation
+ * - Réutilisation de MyWishlist et AllWishlists déjà migrés
+ * - MyDrawSection avec Cards MUI
+ * - Thème Saint-Sylvestre
+ */
+export function ParticipantDashboard({
+  participant,
+  event,
+  allParticipants,
 }: ParticipantDashboardProps) {
   const t = useTranslations();
-  const [activeTab, setActiveTab] = useState<'draw' | 'wishlist' | 'all'>('draw');
+  const [activeTab, setActiveTab] = useState(0);
 
   return (
-    <div className="space-y-6">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        <TabButton
-          active={activeTab === 'draw'}
-          onClick={() => setActiveTab('draw')}
-          icon={<Gift className="w-4 h-4" />}
-          label={t('myDraw.title')}
-        />
-        <TabButton
-          active={activeTab === 'wishlist'}
-          onClick={() => setActiveTab('wishlist')}
-          icon={<Sparkles className="w-4 h-4" />}
-          label={t('wishlist.title')}
-        />
-        <TabButton
-          active={activeTab === 'all'}
-          onClick={() => setActiveTab('all')}
-          icon={<Users className="w-4 h-4" />}
-          label={t('wishlist.allWishlists')}
-        />
-      </div>
+      <Box sx={{ borderBottom: 1, borderColor: 'rgba(212, 175, 55, 0.2)' }}>
+        <Tabs
+          value={activeTab}
+          onChange={(_, newValue) => setActiveTab(newValue)}
+          sx={{
+            '& .MuiTabs-indicator': {
+              backgroundColor: '#D4AF37',
+              height: 3,
+              borderRadius: '3px 3px 0 0',
+            },
+            '& .MuiTab-root': {
+              color: 'rgba(248, 250, 252, 0.7)',
+              textTransform: 'none',
+              fontWeight: 500,
+              fontSize: '0.9375rem',
+              minHeight: 48,
+              '&.Mui-selected': {
+                color: '#D4AF37',
+              },
+              '&:hover': {
+                color: '#F8FAFC',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+              },
+            },
+          }}
+        >
+          <Tab icon={<CardGiftcardIcon />} iconPosition="start" label={t('myDraw.title')} />
+          <Tab icon={<AutoAwesomeIcon />} iconPosition="start" label={t('wishlist.title')} />
+          <Tab icon={<GroupIcon />} iconPosition="start" label={t('wishlist.allWishlists')} />
+        </Tabs>
+      </Box>
 
       {/* Content */}
-      {activeTab === 'draw' && (
-        <MyDrawSection participant={participant} event={event} />
-      )}
-      {activeTab === 'wishlist' && (
-        <MyWishlistSection participant={participant} />
-      )}
-      {activeTab === 'all' && (
-        <AllWishlistsSection participants={allParticipants} currentParticipantId={participant.id} />
-      )}
-    </div>
+      {activeTab === 0 && <MyDrawSection participant={participant} event={event} />}
+      {activeTab === 1 && <MyWishlist participantId={participant.id} initialItems={participant.wishlistItems} />}
+      {activeTab === 2 && <AllWishlists participants={allParticipants} currentParticipantId={participant.id} />}
+    </Box>
   );
 }
 
-function TabButton({ 
-  active, 
-  onClick, 
-  icon, 
-  label 
-}: { 
-  active: boolean; 
-  onClick: () => void; 
-  icon: React.ReactNode; 
-  label: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`
-        flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap
-        ${active 
-          ? 'bg-santa-gold text-santa-red-deep' 
-          : 'bg-white/10 text-santa-cream hover:bg-white/20'
-        }
-      `}
-    >
-      {icon}
-      {label}
-    </button>
-  );
-}
-
-function MyDrawSection({ 
-  participant, 
-  event 
-}: { 
-  participant: ParticipantWithAssignment; 
+/**
+ * MyDrawSection - Affiche l'assignation du participant
+ */
+function MyDrawSection({
+  participant,
+  event,
+}: {
+  participant: ParticipantWithAssignment;
   event: Event;
 }) {
   const t = useTranslations();
 
   if (!event.drawCompleted || !participant.assignedTo) {
     return (
-      <div className="card text-center py-12">
-        <div className="text-6xl mb-4">🎁</div>
-        <h2 className="title-display text-2xl text-santa-cream mb-2">
-          {t('myDraw.notDrawnYet')}
-        </h2>
-        <p className="text-santa-cream/70">
-          {t('myDraw.waitForDraw')}
-        </p>
-        <div className="flex items-center justify-center gap-2 mt-4 text-santa-gold">
-          <Clock className="w-4 h-4" />
-          <span className="text-sm">{t('myDraw.waitForDraw')}</span>
-        </div>
-      </div>
+      <Card>
+        <CardContent sx={{ textAlign: 'center', py: 8 }}>
+          <Typography sx={{ fontSize: '4rem', mb: 3 }}>🎁</Typography>
+          <Typography
+            variant="h4"
+            sx={{
+              fontFamily: '"Playfair Display", serif',
+              color: '#F8FAFC',
+              mb: 2,
+            }}
+          >
+            {t('myDraw.notDrawnYet')}
+          </Typography>
+          <Typography sx={{ color: 'rgba(248, 250, 252, 0.7)', mb: 3 }}>
+            {t('myDraw.waitForDraw')}
+          </Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 1,
+              color: '#D4AF37',
+            }}
+          >
+            <AccessTimeIcon sx={{ fontSize: 16 }} />
+            <Typography sx={{ fontSize: '0.875rem' }}>{t('myDraw.waitForDraw')}</Typography>
+          </Box>
+        </CardContent>
+      </Card>
     );
   }
 
   const assignedTo = participant.assignedTo;
 
   return (
-    <div className="space-y-6">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Reveal card */}
-      <div className="card text-center py-8">
-        <p className="text-santa-gold text-sm uppercase tracking-wider mb-4">
-          {t('myDraw.youGiftTo')}
-        </p>
-        <div className="text-5xl mb-4">🎁</div>
-        <h2 className="title-script text-4xl text-santa-cream">
-          ✨ {assignedTo.name} ✨
-        </h2>
-      </div>
+      <Card
+        sx={{
+          background: 'linear-gradient(135deg, #1E293B 0%, #334155 100%)',
+          border: '2px solid #D4AF37',
+          boxShadow: '0 8px 32px rgba(212, 175, 55, 0.4)',
+        }}
+      >
+        <CardContent sx={{ textAlign: 'center', py: 6 }}>
+          <Typography
+            sx={{
+              color: '#D4AF37',
+              fontSize: '0.875rem',
+              textTransform: 'uppercase',
+              letterSpacing: '0.1em',
+              mb: 3,
+            }}
+          >
+            {t('myDraw.youGiftTo')}
+          </Typography>
+          <Typography sx={{ fontSize: '3.5rem', mb: 3 }}>🎁</Typography>
+          <Typography
+            sx={{
+              fontFamily: '"Great Vibes", cursive',
+              fontSize: '2.75rem',
+              color: '#F8FAFC',
+              textShadow: '0 2px 20px rgba(212, 175, 55, 0.5)',
+            }}
+          >
+            ✨ {assignedTo.name} ✨
+          </Typography>
+        </CardContent>
+      </Card>
 
       {/* Their wishlist */}
-      <div className="card-dark">
-        <h3 className="title-display text-xl text-santa-gold mb-4 flex items-center gap-2">
-          <Heart className="w-5 h-5" />
-          {t('myDraw.theirWishlist')}
-        </h3>
+      <Card
+        sx={{
+          background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
+          border: '1px solid rgba(212, 175, 55, 0.3)',
+        }}
+      >
+        <CardContent>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
+            <FavoriteIcon sx={{ fontSize: 20, color: '#D4AF37' }} />
+            <Typography
+              variant="h6"
+              sx={{
+                fontFamily: '"Playfair Display", serif',
+                color: '#D4AF37',
+              }}
+            >
+              {t('myDraw.theirWishlist')}
+            </Typography>
+          </Box>
 
-        {assignedTo.wishlistItems.length === 0 ? (
-          <p className="text-santa-cream/50 italic">
-            {t('myDraw.noWishlist')}
-          </p>
-        ) : (
-          <ul className="space-y-3">
-            {assignedTo.wishlistItems.map((item) => (
-              <li key={item.id} className="bg-black/20 rounded-lg p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h4 className="text-santa-cream font-medium">{item.title}</h4>
+          {assignedTo.wishlistItems.length === 0 ? (
+            <Typography
+              sx={{
+                color: 'rgba(248, 250, 252, 0.5)',
+                fontStyle: 'italic',
+              }}
+            >
+              {t('myDraw.noWishlist')}
+            </Typography>
+          ) : (
+            <List sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 0 }}>
+              {assignedTo.wishlistItems.map((item) => (
+                <ListItem
+                  key={item.id}
+                  sx={{
+                    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                    borderRadius: 2,
+                    p: 3,
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'space-between',
+                    gap: 2,
+                  }}
+                >
+                  <Box sx={{ flex: 1 }}>
+                    <Typography
+                      sx={{
+                        color: '#F8FAFC',
+                        fontWeight: 500,
+                        mb: item.description ? 1 : 0,
+                      }}
+                    >
+                      {item.title}
+                    </Typography>
                     {item.description && (
-                      <p className="text-santa-cream/60 text-sm mt-1">{item.description}</p>
+                      <Typography
+                        sx={{
+                          color: 'rgba(248, 250, 252, 0.6)',
+                          fontSize: '0.875rem',
+                        }}
+                      >
+                        {item.description}
+                      </Typography>
                     )}
-                  </div>
+                  </Box>
                   {item.link && (
-                    <a
+                    <IconButton
+                      component="a"
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-santa-gold hover:text-santa-gold-light"
+                      sx={{
+                        color: '#D4AF37',
+                        '&:hover': {
+                          backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                        },
+                      }}
                     >
-                      <ExternalLink className="w-4 h-4" />
-                    </a>
+                      <OpenInNewIcon sx={{ fontSize: 16 }} />
+                    </IconButton>
                   )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function MyWishlistSection({ participant }: { participant: ParticipantWithAssignment }) {
-  const t = useTranslations();
-  const [items, setItems] = useState(participant.wishlistItems);
-  const [isAdding, setIsAdding] = useState(false);
-  const [newItem, setNewItem] = useState({ title: '', description: '', link: '' });
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newItem.title.trim()) return;
-
-    setIsLoading(true);
-    try {
-      const res = await fetch('/api/wishlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newItem),
-      });
-
-      if (res.ok) {
-        const item = await res.json();
-        setItems([...items, item]);
-        setNewItem({ title: '', description: '', link: '' });
-        setIsAdding(false);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleDelete = async (itemId: string) => {
-    try {
-      const res = await fetch(`/api/wishlist/${itemId}`, { method: 'DELETE' });
-      if (res.ok) {
-        setItems(items.filter(i => i.id !== itemId));
-      }
-    } catch (error) {
-      console.error('Error deleting item:', error);
-    }
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="card">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="title-display text-xl text-santa-cream flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-santa-gold" />
-              {t('wishlist.title')}
-            </h2>
-            <p className="text-santa-cream/60 text-sm mt-1">
-              {t('wishlist.subtitle')}
-            </p>
-          </div>
-          {!isAdding && (
-            <button
-              onClick={() => setIsAdding(true)}
-              className="btn-secondary flex items-center gap-2 text-sm"
-            >
-              <Plus className="w-4 h-4" />
-              {t('wishlist.addItem')}
-            </button>
-          )}
-        </div>
-
-        {/* Add form */}
-        {isAdding && (
-          <form onSubmit={handleAdd} className="bg-black/20 rounded-lg p-4 mb-6 space-y-4">
-            <div>
-              <label className="block text-santa-gold text-sm mb-1">
-                {t('wishlist.itemTitle')} *
-              </label>
-              <input
-                type="text"
-                value={newItem.title}
-                onChange={(e) => setNewItem({ ...newItem, title: e.target.value })}
-                placeholder={t('wishlist.itemTitlePlaceholder')}
-                className="input-field"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-santa-gold text-sm mb-1">
-                {t('wishlist.itemDescription')}
-              </label>
-              <textarea
-                value={newItem.description}
-                onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
-                placeholder={t('wishlist.itemDescriptionPlaceholder')}
-                className="input-field min-h-[80px]"
-              />
-            </div>
-            <div>
-              <label className="block text-santa-gold text-sm mb-1">
-                {t('wishlist.itemLink')}
-              </label>
-              <input
-                type="url"
-                value={newItem.link}
-                onChange={(e) => setNewItem({ ...newItem, link: e.target.value })}
-                placeholder={t('wishlist.itemLinkPlaceholder')}
-                className="input-field"
-              />
-            </div>
-            <div className="flex gap-3">
-              <button type="submit" className="btn-primary" disabled={isLoading}>
-                {isLoading ? <span className="spinner" /> : t('common.save')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAdding(false);
-                  setNewItem({ title: '', description: '', link: '' });
-                }}
-                className="btn-secondary"
-              >
-                {t('common.cancel')}
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* Items list */}
-        {items.length === 0 ? (
-          <p className="text-santa-cream/50 italic text-center py-8">
-            {t('wishlist.empty')}
-          </p>
-        ) : (
-          <ul className="space-y-3">
-            {items.map((item) => (
-              <li key={item.id} className="bg-black/20 rounded-lg p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1">
-                    <h4 className="text-santa-cream font-medium">{item.title}</h4>
-                    {item.description && (
-                      <p className="text-santa-cream/60 text-sm mt-1">{item.description}</p>
-                    )}
-                    {item.link && (
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-santa-gold hover:underline text-sm mt-2 inline-flex items-center gap-1"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        Voir le lien
-                      </a>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => handleDelete(item.id)}
-                    className="text-red-400 hover:text-red-300 p-1"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function AllWishlistsSection({ 
-  participants, 
-  currentParticipantId 
-}: { 
-  participants: ParticipantWithWishlist[];
-  currentParticipantId: string;
-}) {
-  const t = useTranslations();
-
-  // Exclure le participant courant
-  const others = participants.filter(p => p.id !== currentParticipantId);
-
-  return (
-    <div className="space-y-4">
-      <div className="text-center mb-6">
-        <h2 className="title-display text-xl text-santa-cream flex items-center justify-center gap-2">
-          <Users className="w-5 h-5 text-santa-gold" />
-          {t('wishlist.allWishlists')}
-        </h2>
-        <p className="text-santa-cream/60 text-sm mt-1">
-          {t('wishlist.allWishlistsSubtitle')}
-        </p>
-      </div>
-
-      {others.map((p) => (
-        <div key={p.id} className="card">
-          <h3 className="title-display text-lg text-santa-gold mb-3">
-            {p.name}
-          </h3>
-          {p.wishlistItems.length === 0 ? (
-            <p className="text-santa-cream/50 italic text-sm">
-              {t('wishlist.noItems')}
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {p.wishlistItems.map((item) => (
-                <li key={item.id} className="bg-black/20 rounded-lg p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h4 className="text-santa-cream text-sm font-medium">{item.title}</h4>
-                      {item.description && (
-                        <p className="text-santa-cream/60 text-xs mt-1">{item.description}</p>
-                      )}
-                    </div>
-                    {item.link && (
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-santa-gold hover:text-santa-gold-light"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    )}
-                  </div>
-                </li>
+                </ListItem>
               ))}
-            </ul>
+            </List>
           )}
-        </div>
-      ))}
-    </div>
+        </CardContent>
+      </Card>
+    </Box>
   );
 }

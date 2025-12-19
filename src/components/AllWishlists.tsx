@@ -1,7 +1,20 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-import { ExternalLink, User } from 'lucide-react';
+import {
+  Grid,
+  Card,
+  CardContent,
+  Box,
+  Typography,
+  Avatar,
+  Chip,
+  Link as MuiLink,
+  List,
+  ListItem,
+} from '@mui/material';
+import PersonIcon from '@mui/icons-material/Person';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import { useTranslations } from '@/context/LocaleContext';
 
 interface WishlistItem {
   id: string;
@@ -21,6 +34,17 @@ interface AllWishlistsProps {
   currentParticipantId: string;
 }
 
+/**
+ * AllWishlists - Affichage de toutes les wishlists des participants
+ *
+ * Migré vers Material-UI avec :
+ * - MUI Grid pour la grille responsive
+ * - MUI Card pour chaque participant
+ * - MUI Avatar pour l'icône utilisateur
+ * - MUI Chip pour le badge "vous"
+ * - MUI List pour les items de wishlist
+ * - Thème Saint-Sylvestre
+ */
 export function AllWishlists({ participants, currentParticipantId }: AllWishlistsProps) {
   const t = useTranslations('wishlist');
 
@@ -32,66 +56,156 @@ export function AllWishlists({ participants, currentParticipantId }: AllWishlist
   });
 
   return (
-    <div className="space-y-6">
-      <div className="text-center mb-6">
-        <h2 className="title-display text-2xl text-santa-cream mb-2">{t('allWishlists')}</h2>
-        <p className="text-santa-cream/60">{t('allWishlistsSubtitle')}</p>
-      </div>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      {/* Header */}
+      <Box sx={{ textAlign: 'center', mb: 2 }}>
+        <Typography
+          variant="h4"
+          sx={{
+            fontFamily: '"Playfair Display", serif',
+            color: '#F8FAFC',
+            mb: 1,
+          }}
+        >
+          {t('allWishlists')}
+        </Typography>
+        <Typography sx={{ color: 'rgba(248, 250, 252, 0.6)' }}>
+          {t('allWishlistsSubtitle')}
+        </Typography>
+      </Box>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      {/* Grid de participants */}
+      <Grid container spacing={2}>
         {sortedParticipants.map((participant) => (
-          <div
-            key={participant.id}
-            className={`card ${participant.id === currentParticipantId ? 'ring-2 ring-santa-gold' : ''}`}
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-santa-gold/20 rounded-full flex items-center justify-center">
-                <User className="w-5 h-5 text-santa-gold" />
-              </div>
-              <div>
-                <h3 className="text-santa-cream font-medium">
-                  {participant.name}
-                  {participant.id === currentParticipantId && (
-                    <span className="text-santa-gold text-sm ml-2">(vous)</span>
-                  )}
-                </h3>
-                <p className="text-santa-cream/50 text-xs">
-                  {participant.wishlistItems.length} souhait{participant.wishlistItems.length !== 1 ? 's' : ''}
-                </p>
-              </div>
-            </div>
-
-            {participant.wishlistItems.length === 0 ? (
-              <p className="text-santa-cream/40 text-sm italic">{t('noItems')}</p>
-            ) : (
-              <ul className="space-y-2">
-                {participant.wishlistItems.map((item) => (
-                  <li
-                    key={item.id}
-                    className="bg-black/20 rounded-lg p-3"
+          <Grid item xs={12} md={6} key={participant.id}>
+            <Card
+              sx={{
+                background: 'linear-gradient(135deg, #1E293B 0%, #334155 100%)',
+                border:
+                  participant.id === currentParticipantId
+                    ? '2px solid #D4AF37'
+                    : '1px solid rgba(212, 175, 55, 0.2)',
+                boxShadow:
+                  participant.id === currentParticipantId
+                    ? '0 4px 20px rgba(212, 175, 55, 0.3)'
+                    : 'none',
+              }}
+            >
+              <CardContent>
+                {/* Header participant */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+                  <Avatar
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      backgroundColor: 'rgba(212, 175, 55, 0.2)',
+                      color: '#D4AF37',
+                    }}
                   >
-                    <p className="text-santa-cream text-sm font-medium">{item.title}</p>
-                    {item.description && (
-                      <p className="text-santa-cream/50 text-xs mt-1">{item.description}</p>
-                    )}
-                    {item.link && (
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-santa-gold text-xs hover:underline mt-1"
+                    <PersonIcon sx={{ fontSize: 20 }} />
+                  </Avatar>
+                  <Box sx={{ flex: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Typography sx={{ color: '#F8FAFC', fontWeight: 500 }}>
+                        {participant.name}
+                      </Typography>
+                      {participant.id === currentParticipantId && (
+                        <Chip
+                          label={t('you')}
+                          size="small"
+                          sx={{
+                            height: 20,
+                            backgroundColor: 'rgba(212, 175, 55, 0.2)',
+                            color: '#D4AF37',
+                            fontSize: '0.75rem',
+                            fontWeight: 500,
+                          }}
+                        />
+                      )}
+                    </Box>
+                    <Typography sx={{ color: 'rgba(248, 250, 252, 0.5)', fontSize: '0.75rem', mt: 0.5 }}>
+                      {participant.wishlistItems.length} souhait
+                      {participant.wishlistItems.length !== 1 ? 's' : ''}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {/* Liste des items */}
+                {participant.wishlistItems.length === 0 ? (
+                  <Typography
+                    sx={{
+                      color: 'rgba(248, 250, 252, 0.4)',
+                      fontSize: '0.875rem',
+                      fontStyle: 'italic',
+                    }}
+                  >
+                    {t('noItems')}
+                  </Typography>
+                ) : (
+                  <List sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 0 }}>
+                    {participant.wishlistItems.map((item) => (
+                      <ListItem
+                        key={item.id}
+                        sx={{
+                          backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                          borderRadius: 2,
+                          p: 2,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'flex-start',
+                        }}
                       >
-                        <ExternalLink className="w-3 h-3" />
-                        Lien
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+                        <Typography
+                          sx={{
+                            color: '#F8FAFC',
+                            fontSize: '0.875rem',
+                            fontWeight: 500,
+                          }}
+                        >
+                          {item.title}
+                        </Typography>
+                        {item.description && (
+                          <Typography
+                            sx={{
+                              color: 'rgba(248, 250, 252, 0.5)',
+                              fontSize: '0.75rem',
+                              mt: 0.5,
+                            }}
+                          >
+                            {item.description}
+                          </Typography>
+                        )}
+                        {item.link && (
+                          <MuiLink
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 0.5,
+                              color: '#D4AF37',
+                              fontSize: '0.75rem',
+                              textDecoration: 'none',
+                              mt: 0.5,
+                              '&:hover': {
+                                textDecoration: 'underline',
+                              },
+                            }}
+                          >
+                            <OpenInNewIcon sx={{ fontSize: 12 }} />
+                            Lien
+                          </MuiLink>
+                        )}
+                      </ListItem>
+                    ))}
+                  </List>
+                )}
+              </CardContent>
+            </Card>
+          </Grid>
         ))}
-      </div>
-    </div>
+      </Grid>
+    </Box>
   );
 }
