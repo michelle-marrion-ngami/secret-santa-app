@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getLocale } from 'next-intl/server';
+import { Box, Typography, Chip } from '@mui/material';
 import { getCurrentParticipant } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -12,7 +12,6 @@ interface AdminPageProps {
 
 export default async function AdminPage({ params }: AdminPageProps) {
   const participant = await getCurrentParticipant();
-  const locale = await getLocale();
 
   if (!participant) {
     redirect('/');
@@ -54,32 +53,71 @@ export default async function AdminPage({ params }: AdminPageProps) {
   }
 
   return (
-    <div className="min-h-screen">
+    <Box sx={{ minHeight: '100vh' }}>
       {/* Header */}
-      <header className="p-4 flex items-center justify-between border-b border-santa-gold/20">
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">🎅</span>
-          <div>
-            <h1 className="title-script text-2xl text-santa-cream">{event.name}</h1>
-            <p className="text-santa-gold text-sm">
-              {participant.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'} • {participant.name}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <LanguageSwitcher currentLocale={locale} />
+      <Box
+        component="header"
+        sx={{
+          p: 2,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Typography sx={{ fontSize: '2rem' }}>🎅</Typography>
+          <Box>
+            <Typography
+              variant="h5"
+              sx={{
+                fontFamily: '"Great Vibes", cursive',
+                color: '#F8FAFC',
+              }}
+            >
+              {event.name}
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 1, mt: 0.5 }}>
+              <Chip
+                label={participant.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'}
+                size="small"
+                sx={{
+                  backgroundColor: 'rgba(212, 175, 55, 0.2)',
+                  color: '#D4AF37',
+                  fontSize: '0.75rem',
+                  height: 24,
+                }}
+              />
+              <Chip
+                label={participant.name}
+                size="small"
+                sx={{
+                  backgroundColor: 'rgba(100, 116, 139, 0.2)',
+                  color: 'rgba(248, 250, 252, 0.7)',
+                  fontSize: '0.75rem',
+                  height: 24,
+                }}
+              />
+            </Box>
+          </Box>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <LanguageSwitcher />
           <LogoutButton />
-        </div>
-      </header>
+        </Box>
+      </Box>
 
       {/* Main content */}
-      <main className="max-w-6xl mx-auto p-4">
-        <AdminDashboard
-          event={event}
-          currentParticipant={participant}
-          locale={locale}
-        />
-      </main>
-    </div>
+      <Box
+        component="main"
+        sx={{
+          maxWidth: '1200px',
+          mx: 'auto',
+          p: { xs: 2, sm: 3, md: 4 },
+        }}
+      >
+        <AdminDashboard event={event} currentParticipant={participant} locale="fr" />
+      </Box>
+    </Box>
   );
 }

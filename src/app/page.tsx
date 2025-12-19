@@ -1,14 +1,17 @@
-import { getLocale, getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
+import { Box, Container, Typography, Grid, Card, CardContent } from '@mui/material';
+import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
+import GroupIcon from '@mui/icons-material/Group';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import { getCurrentParticipant } from '@/lib/auth';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LoginForm } from '@/components/LoginForm';
-import { Gift, Sparkles, Users, Eye } from 'lucide-react';
 
 export default async function HomePage() {
   // Vérifier si l'utilisateur est déjà connecté
   const participant = await getCurrentParticipant();
-  
+
   if (participant) {
     // Rediriger vers le dashboard approprié
     if (participant.role === 'SUPER_ADMIN' || participant.role === 'ADMIN') {
@@ -18,90 +21,165 @@ export default async function HomePage() {
     }
   }
 
-  const locale = await getLocale();
-  const t = await getTranslations();
-
   return (
-    <div className="min-h-screen flex flex-col">
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
-      <header className="p-4 flex justify-end">
-        <LanguageSwitcher currentLocale={locale} />
-      </header>
+      <Box
+        component="header"
+        sx={{
+          p: 2,
+          display: 'flex',
+          justifyContent: 'flex-end',
+        }}
+      >
+        <LanguageSwitcher />
+      </Box>
 
       {/* Main content */}
-      <div className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          p: 2,
+        }}
+      >
+        <Container maxWidth="sm">
           {/* Logo / Title */}
-          <div className="text-center mb-8">
-            <div className="text-6xl mb-4 animate-float">🎅</div>
-            <h1 className="title-script text-5xl text-santa-cream mb-2">
+          <Box sx={{ textAlign: 'center', mb: 6 }}>
+            <Typography
+              sx={{
+                fontSize: '4rem',
+                mb: 3,
+                animation: 'float 3s ease-in-out infinite',
+                '@keyframes float': {
+                  '0%, 100%': { transform: 'translateY(0px)' },
+                  '50%': { transform: 'translateY(-10px)' },
+                },
+              }}
+            >
+              🎅
+            </Typography>
+            <Typography
+              variant="h1"
+              sx={{
+                fontFamily: '"Great Vibes", cursive',
+                fontSize: '3.5rem',
+                color: '#F8FAFC',
+                mb: 1,
+                textShadow: '0 2px 20px rgba(212, 175, 55, 0.3)',
+              }}
+            >
               Secret Santa
-            </h1>
-            <p className="title-display text-santa-gold text-sm tracking-[0.3em] uppercase">
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: '"Playfair Display", serif',
+                color: '#D4AF37',
+                fontSize: '0.875rem',
+                letterSpacing: '0.3em',
+                textTransform: 'uppercase',
+              }}
+            >
               Amis Invisibles
-            </p>
-          </div>
+            </Typography>
+          </Box>
 
-          {/* Card */}
-          <div className="card">
-            <h2 className="title-display text-2xl text-santa-cream text-center mb-2">
-              {t('auth.loginTitle')}
-            </h2>
-            <p className="text-santa-cream/70 text-center mb-8">
-              {t('auth.loginSubtitle')}
-            </p>
+          {/* Login Card */}
+          <Card
+            sx={{
+              background: 'linear-gradient(135deg, #1E293B 0%, #334155 100%)',
+              border: '1px solid rgba(212, 175, 55, 0.2)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+              mb: 4,
+            }}
+          >
+            <CardContent sx={{ p: 4 }}>
+              <Typography
+                variant="h5"
+                sx={{
+                  fontFamily: '"Playfair Display", serif',
+                  color: '#F8FAFC',
+                  textAlign: 'center',
+                  mb: 1,
+                }}
+              >
+                Connexion
+              </Typography>
+              <Typography
+                sx={{
+                  color: 'rgba(248, 250, 252, 0.7)',
+                  textAlign: 'center',
+                  mb: 4,
+                }}
+              >
+                Entrez votre email professionnel pour recevoir votre lien d'accès
+              </Typography>
 
-            <LoginForm />
-          </div>
+              <LoginForm />
+            </CardContent>
+          </Card>
 
           {/* Features */}
-          <div className="mt-8 grid grid-cols-2 gap-4">
-            <FeatureCard
-              icon={<Gift className="w-5 h-5" />}
-              title={locale === 'fr' ? 'Tirage équitable' : 'Fair draw'}
-              description={locale === 'fr' ? 'Algorithme aléatoire' : 'Random algorithm'}
-            />
-            <FeatureCard
-              icon={<Users className="w-5 h-5" />}
-              title={locale === 'fr' ? 'Facile à gérer' : 'Easy to manage'}
-              description={locale === 'fr' ? 'Invitez par email' : 'Invite by email'}
-            />
-            <FeatureCard
-              icon={<Sparkles className="w-5 h-5" />}
-              title={locale === 'fr' ? 'Listes de souhaits' : 'Wishlists'}
-              description={locale === 'fr' ? 'Partagez vos envies' : 'Share your wishes'}
-            />
-            <FeatureCard
-              icon={<Eye className="w-5 h-5" />}
-              title={locale === 'fr' ? 'Vue admin' : 'Admin view'}
-              description={locale === 'fr' ? 'Suivez les tirages' : 'Track all draws'}
-            />
-          </div>
-        </div>
-      </div>
+          <Grid container spacing={2}>
+            <Grid item xs={6}>
+              <FeatureCard
+                icon={<CardGiftcardIcon />}
+                title="Tirage équitable"
+                description="Algorithme aléatoire"
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <FeatureCard icon={<GroupIcon />} title="Facile à gérer" description="Invitez par email" />
+            </Grid>
+            <Grid item xs={6}>
+              <FeatureCard icon={<AutoAwesomeIcon />} title="Listes de souhaits" description="Partagez vos envies" />
+            </Grid>
+            <Grid item xs={6}>
+              <FeatureCard icon={<VisibilityIcon />} title="Vue admin" description="Suivez les tirages" />
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
 
       {/* Footer */}
-      <footer className="p-4 text-center text-santa-cream/40 text-sm">
+      <Box
+        component="footer"
+        sx={{
+          p: 2,
+          textAlign: 'center',
+          color: 'rgba(248, 250, 252, 0.4)',
+          fontSize: '0.875rem',
+        }}
+      >
         Made with ❤️ for AGL Group
-      </footer>
-    </div>
+      </Box>
+    </Box>
   );
 }
 
-function FeatureCard({ 
-  icon, 
-  title, 
-  description 
-}: { 
-  icon: React.ReactNode; 
-  title: string; 
-  description: string;
-}) {
+function FeatureCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <div className="glass p-4 text-center">
-      <div className="text-santa-gold mb-2 flex justify-center">{icon}</div>
-      <h3 className="text-santa-cream font-medium text-sm mb-1">{title}</h3>
-      <p className="text-santa-cream/50 text-xs">{description}</p>
-    </div>
+    <Card
+      sx={{
+        background: 'rgba(255, 255, 255, 0.05)',
+        backdropFilter: 'blur(10px)',
+        border: '1px solid rgba(212, 175, 55, 0.1)',
+        textAlign: 'center',
+        transition: 'all 0.3s ease',
+        '&:hover': {
+          background: 'rgba(255, 255, 255, 0.08)',
+          border: '1px solid rgba(212, 175, 55, 0.3)',
+          transform: 'translateY(-2px)',
+        },
+      }}
+    >
+      <CardContent sx={{ p: 2 }}>
+        <Box sx={{ color: '#D4AF37', mb: 1.5, display: 'flex', justifyContent: 'center' }}>{icon}</Box>
+        <Typography sx={{ color: '#F8FAFC', fontWeight: 500, fontSize: '0.875rem', mb: 0.5 }}>{title}</Typography>
+        <Typography sx={{ color: 'rgba(248, 250, 252, 0.5)', fontSize: '0.75rem' }}>{description}</Typography>
+      </CardContent>
+    </Card>
   );
 }
