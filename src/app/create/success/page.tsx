@@ -1,66 +1,103 @@
-import { getLocale, getTranslations } from 'next-intl/server';
+import { Box, Container, Typography, Card, CardContent } from '@mui/material';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import EmailIcon from '@mui/icons-material/Email';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { CheckCircle, Mail } from 'lucide-react';
 
 interface SuccessPageProps {
   searchParams: { email?: string };
 }
 
 export default async function SuccessPage({ searchParams }: SuccessPageProps) {
-  const locale = await getLocale();
-  const t = await getTranslations();
   const email = searchParams.email || '';
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
-      <header className="p-4 flex justify-end">
-        <LanguageSwitcher currentLocale={locale} />
-      </header>
+      <Box
+        component="header"
+        sx={{
+          p: 2,
+          display: 'flex',
+          justifyContent: 'flex-end',
+        }}
+      >
+        <LanguageSwitcher />
+      </Box>
 
       {/* Main content */}
-      <div className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md text-center">
-          <div className="card py-12">
-            <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-10 h-10 text-green-400" />
-            </div>
-            
-            <h1 className="title-display text-2xl text-santa-cream mb-4">
-              {locale === 'fr' ? 'Événement créé !' : 'Event created!'}
-            </h1>
-            
-            <p className="text-santa-cream/70 mb-6">
-              {locale === 'fr' 
-                ? 'Votre Secret Santa a été créé avec succès.'
-                : 'Your Secret Santa has been created successfully.'
-              }
-            </p>
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          p: 2,
+        }}
+      >
+        <Container maxWidth="sm">
+          <Card
+            sx={{
+              background: 'linear-gradient(135deg, #1E293B 0%, #334155 100%)',
+              border: '1px solid rgba(212, 175, 55, 0.2)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+            }}
+          >
+            <CardContent sx={{ py: 8, textAlign: 'center' }}>
+              <Box
+                sx={{
+                  width: 80,
+                  height: 80,
+                  backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 4,
+                }}
+              >
+                <CheckCircleIcon sx={{ fontSize: 40, color: '#10B981' }} />
+              </Box>
 
-            <div className="bg-black/20 rounded-lg p-4 mb-6">
-              <div className="flex items-center justify-center gap-2 text-santa-gold mb-2">
-                <Mail className="w-5 h-5" />
-                <span className="font-medium">
-                  {locale === 'fr' ? 'Vérifiez votre email' : 'Check your email'}
-                </span>
-              </div>
-              <p className="text-santa-cream/60 text-sm">
-                {locale === 'fr'
-                  ? `Un lien d'accès a été envoyé à ${email}`
-                  : `An access link has been sent to ${email}`
-                }
-              </p>
-            </div>
+              <Typography
+                variant="h4"
+                sx={{
+                  fontFamily: '"Playfair Display", serif',
+                  color: '#F8FAFC',
+                  mb: 3,
+                }}
+              >
+                Événement créé !
+              </Typography>
 
-            <p className="text-santa-cream/50 text-sm">
-              {locale === 'fr'
-                ? 'Cliquez sur le lien dans l\'email pour accéder à votre tableau de bord et inviter des participants.'
-                : 'Click the link in the email to access your dashboard and invite participants.'
-              }
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+              <Typography sx={{ color: 'rgba(248, 250, 252, 0.7)', mb: 4 }}>
+                Votre Secret Santa a été créé avec succès.
+              </Typography>
+
+              <Box
+                sx={{
+                  backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                  borderRadius: 2,
+                  p: 3,
+                  mb: 4,
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 2 }}>
+                  <EmailIcon sx={{ color: '#D4AF37', fontSize: 20 }} />
+                  <Typography sx={{ color: '#D4AF37', fontWeight: 500 }}>Vérifiez votre email</Typography>
+                </Box>
+                <Typography sx={{ color: 'rgba(248, 250, 252, 0.6)', fontSize: '0.875rem' }}>
+                  Un lien d'accès a été envoyé à {email}
+                </Typography>
+              </Box>
+
+              <Typography sx={{ color: 'rgba(248, 250, 252, 0.5)', fontSize: '0.875rem' }}>
+                Cliquez sur le lien dans l'email pour accéder à votre tableau de bord et inviter des participants.
+              </Typography>
+            </CardContent>
+          </Card>
+        </Container>
+      </Box>
+    </Box>
   );
 }

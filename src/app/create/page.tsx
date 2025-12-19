@@ -1,40 +1,82 @@
-import { getLocale, getTranslations } from 'next-intl/server';
+import { Box, Container, Typography } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { CreateEventForm } from '@/components/CreateEventForm';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 
 export default async function CreatePage() {
-  const locale = await getLocale();
-  const t = await getTranslations();
-
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="p-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 text-santa-cream/70 hover:text-santa-cream transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          {t('common.back')}
-        </Link>
-        <LanguageSwitcher currentLocale={locale} />
-      </header>
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <Box
+        component="header"
+        sx={{
+          p: 2,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Box
+          component={Link}
+          href="/"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            color: 'rgba(248, 250, 252, 0.7)',
+            textDecoration: 'none',
+            transition: 'color 0.2s',
+            '&:hover': {
+              color: '#F8FAFC',
+            },
+          }}
+        >
+          <ArrowBackIcon sx={{ fontSize: 16 }} />
+          <Typography sx={{ fontSize: '0.875rem' }}>Retour</Typography>
+        </Box>
+        <LanguageSwitcher />
+      </Box>
 
-      <div className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <div className="text-5xl mb-4">🎄</div>
-            <h1 className="title-display text-2xl text-santa-cream mb-2">
-              {t('event.createTitle')}
-            </h1>
-            <p className="text-santa-cream/70">
-              {t('event.createSubtitle')}
-            </p>
-          </div>
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          p: 2,
+        }}
+      >
+        <Container maxWidth="sm">
+          <Box sx={{ textAlign: 'center', mb: 6 }}>
+            <Typography sx={{ fontSize: '3.5rem', mb: 3 }}>🎄</Typography>
+            <Typography
+              variant="h4"
+              sx={{
+                fontFamily: '"Playfair Display", serif',
+                color: '#F8FAFC',
+                mb: 1,
+              }}
+            >
+              Créer votre Secret Santa
+            </Typography>
+            <Typography sx={{ color: 'rgba(248, 250, 252, 0.7)' }}>
+              Organisez un échange de cadeaux mémorable
+            </Typography>
+          </Box>
 
-          <div className="card">
-            <CreateEventForm locale={locale} />
-          </div>
-        </div>
-      </div>
-    </div>
+          <Box
+            sx={{
+              background: 'linear-gradient(135deg, #1E293B 0%, #334155 100%)',
+              border: '1px solid rgba(212, 175, 55, 0.2)',
+              borderRadius: 2,
+              p: 4,
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+            }}
+          >
+            <CreateEventForm />
+          </Box>
+        </Container>
+      </Box>
+    </Box>
   );
 }
